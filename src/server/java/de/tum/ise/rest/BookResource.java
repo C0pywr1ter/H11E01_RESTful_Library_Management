@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -42,21 +43,30 @@ public class BookResource {
     @GetMapping
     public ResponseEntity<List<Book>> getAllBooks(
             @RequestParam(required = false) String author, @RequestParam(required = false) Book.Genre genre) {
-        return new ResponseEntity<>(bookService.getAllBooks(author, genre), HttpStatus.OK);
+        List<Book> books = bookService.getAllBooks(author, genre);
+        if (books == null) {
+            books = new java.util.ArrayList<>();
+        }
+
+        return new ResponseEntity<>(books, HttpStatus.OK);
     }
     // - POST /books/{bookId}/checkout: Checks out a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/checkout")
     public ResponseEntity<Book> checkoutBook(@PathVariable UUID bookId) {
-        if(bookService.checkOutBook(bookId)!=null && bookService.checkOutBook(bookId).isPresent()) {
-            return new ResponseEntity<>(bookService.checkOutBook(bookId).get(), HttpStatus.OK);
+        Optional<Book> checkedOutBook = bookService.checkOutBook(bookId);
+
+        if(checkedOutBook != null && checkedOutBook.isPresent()) {
+            return new ResponseEntity<>(checkedOutBook.get(), HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
     // - POST /books/{bookId}/return: Returns a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/return")
     public ResponseEntity<Book> returnBook(@PathVariable UUID bookId) {
-        if(bookService.returnBook(bookId)!= null && bookService.returnBook(bookId).isPresent()) {
-            return new ResponseEntity<>(bookService.returnBook(bookId).get(), HttpStatus.OK);
+        Optional<Book> returnedBook = bookService.returnBook(bookId);
+
+        if(returnedBook != null && returnedBook.isPresent()) {
+            return new ResponseEntity<>(returnedBook.get(), HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
