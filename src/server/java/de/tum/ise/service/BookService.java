@@ -49,19 +49,13 @@ public class BookService {
         var bookStream = this.books.stream();
 
         // TODO Part 3: Implement the filtering logic.
-
         if(author != null && !author.isBlank()) {
-            return bookStream.filter(book->book.getAuthor().toLowerCase().contains(author.toLowerCase()))
-                    .filter(book->genre == null || book.getGenre() == genre)
-                    .collect(Collectors.toList());
+            bookStream = bookStream.filter(book -> book.getAuthor().toLowerCase().contains(author.toLowerCase()));
         }
         if(genre != null) {
-            return bookStream.filter(book->book.getGenre() == genre).collect(Collectors.toList());
+            bookStream = bookStream.filter(book -> book.getGenre() == genre);
         }
-        // If the author parameter is not null and not blank, filter the stream
-        // for books where the author's name contains the search string (case-insensitive).
-        // If the genre parameter is not null, also filter the stream by the given genre.
-        return null;
+        return bookStream.collect(Collectors.toList());
     }
 
     public Optional<Book> checkOutBook(UUID bookId) {
