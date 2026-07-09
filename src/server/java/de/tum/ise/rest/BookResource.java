@@ -46,7 +46,7 @@ public class BookResource {
     // - POST /books/{bookId}/checkout: Checks out a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/checkout")
     public ResponseEntity<Book> checkoutBook(@PathVariable UUID bookId) {
-        if(bookService.checkOutBook(bookId).isPresent()) {
+        if(bookService.checkOutBook(bookId)!=null && bookService.checkOutBook(bookId).isPresent()) {
             return new ResponseEntity<>(bookService.checkOutBook(bookId).get(), HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.CONFLICT);
@@ -54,7 +54,7 @@ public class BookResource {
     // - POST /books/{bookId}/return: Returns a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/return")
     public ResponseEntity<Book> returnBook(@PathVariable UUID bookId) {
-        if(bookService.returnBook(bookId).isPresent()) {
+        if(bookService.returnBook(bookId)!= null && bookService.returnBook(bookId).isPresent()) {
             return new ResponseEntity<>(bookService.returnBook(bookId).get(), HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.CONFLICT);
