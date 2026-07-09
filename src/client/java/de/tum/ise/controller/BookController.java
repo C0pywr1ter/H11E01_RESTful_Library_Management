@@ -69,8 +69,13 @@ public class BookController {
                 .uri("books/"+book.getId())
                 .retrieve()
                 .bodyToMono(Void.class)
-                .subscribe();
-    }
+                .subscribe(response -> {
+
+                    books.removeIf(b -> b.getId().equals(book.getId()));
+
+
+                    booksConsumer.accept(new ArrayList<>(books));
+                });    }
 
     public void getAllBooks(String author, Book.Genre genre, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2 and 3: Make an HTTP GET request to fetch books.

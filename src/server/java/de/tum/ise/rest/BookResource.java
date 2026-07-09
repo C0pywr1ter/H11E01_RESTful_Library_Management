@@ -40,7 +40,8 @@ public class BookResource {
     }
     // - GET /books: Get all books, with optional filtering by author and genre.
     @GetMapping
-    public ResponseEntity<List<Book>> getAllBooks(@RequestParam(required = false) String author, @RequestParam(required = false) Book.Genre genre) {
+    public ResponseEntity<List<Book>> getAllBooks(
+            @RequestParam(required = false) String author, @RequestParam(required = false) Book.Genre genre) {
         return new ResponseEntity<>(bookService.getAllBooks(author, genre), HttpStatus.OK);
     }
     // - POST /books/{bookId}/checkout: Checks out a book. Return 409 (Conflict) if not possible.
