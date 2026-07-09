@@ -55,6 +55,9 @@ public class BookService {
                     .filter(book->genre == null || book.getGenre() == genre)
                     .collect(Collectors.toList());
         }
+        if(genre != null) {
+            return bookStream.filter(book->book.getGenre() == genre).collect(Collectors.toList());
+        }
         // If the author parameter is not null and not blank, filter the stream
         // for books where the author's name contains the search string (case-insensitive).
         // If the genre parameter is not null, also filter the stream by the given genre.
