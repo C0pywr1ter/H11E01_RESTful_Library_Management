@@ -68,11 +68,8 @@ public class BookController {
         webClient.delete()
                 .uri("books/"+book.getId())
                 .retrieve()
-                .bodyToMono(Book.class)
-                .subscribe(a-> {
-                    books.remove(book);
-                    booksConsumer.accept(books);
-                });
+                .bodyToMono(Void.class)
+                .subscribe();
     }
 
     public void getAllBooks(String author, Book.Genre genre, Consumer<List<Book>> booksConsumer) {
