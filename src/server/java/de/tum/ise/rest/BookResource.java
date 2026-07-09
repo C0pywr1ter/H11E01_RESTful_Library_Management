@@ -24,7 +24,8 @@ public class BookResource {
     // - POST /books: Create a book.
     @PostMapping
     public ResponseEntity<Book> createBook(@RequestBody Book book) {
-        return new ResponseEntity<>(bookService.saveBook(book), HttpStatus.CREATED);
+        return new ResponseEntity<>(bookService.saveBook(book), HttpStatus.OK);
+
     }
     // - PUT /books/{bookId}: Update a book.
     @PutMapping("/{bookId}")
@@ -45,12 +46,18 @@ public class BookResource {
     // - POST /books/{bookId}/checkout: Checks out a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/checkout")
     public ResponseEntity<Book> checkoutBook(@PathVariable UUID bookId) {
-        return new ResponseEntity<>(bookService.checkOutBook(bookId).orElse(null), HttpStatus.OK);
+        if(bookService.checkOutBook(bookId).isPresent()) {
+            return new ResponseEntity<>(bookService.checkOutBook(bookId).get(), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
     // - POST /books/{bookId}/return: Returns a book. Return 409 (Conflict) if not possible.
     @PostMapping("/{bookId}/return")
     public ResponseEntity<Book> returnBook(@PathVariable UUID bookId) {
-        return new ResponseEntity<>(bookService.returnBook(bookId).orElse(null), HttpStatus.OK);
+        if(bookService.returnBook(bookId).isPresent()) {
+            return new ResponseEntity<>(bookService.returnBook(bookId).get(), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
 
 
