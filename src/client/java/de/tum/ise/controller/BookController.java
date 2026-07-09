@@ -17,6 +17,7 @@ public class BookController {
     // TODO Part 2: Add all required attributes and implement the constructor
 
     private final List<Book> books;
+    private final WebClient webClient = WebClient.create("http://localhost:8080");
 
 
 
@@ -37,28 +38,76 @@ public class BookController {
 
     public void addBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2: Make an HTTP POST request to create a book.
+        webClient.post()
+                .uri("books")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(book)
+                .retrieve()
+                .bodyToMono(Book.class)
+                .subscribe(a->{
+                        books.add(book);
+                updateLocalBook(book, booksConsumer);
+                });
     }
 
     public void updateBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2: Make an HTTP PUT request to update a book.
+        webClient.put()
+                .uri("books/"+book.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(book)
+                .retrieve()
+                .bodyToMono(Book.class)
+                .subscribe(updatedBook -> {
+                    updateLocalBook(updatedBook, booksConsumer);
+                });
     }
 
     public void deleteBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2: Make an HTTP DELETE request to delete a book.
+        webClient.delete()
+                .uri("books/"+book.getId())
+                .retrieve()
+                .bodyToMono(Book.class)
+                .subscribe(a-> {
+                    books.remove(book);
+                    booksConsumer.accept(books);
+                });
     }
 
     public void getAllBooks(String author, Book.Genre genre, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2 and 3: Make an HTTP GET request to fetch books.
+        webClient.get()
+                .uri(uriBuilder ->
+                {if(author != null && !author.isBlank()) uriBuilder.queryParam("author", author);
+                    if(genre != null) uriBuilder.queryParam("genre", genre); return uriBuilder.build();})
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<List<Book>>() {})
+                .subscribe(booksConsumer);
         // The URI should include 'author' and 'genre' as query parameters if they are not null/blank.
     }
 
     public void checkoutBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.1: Make an HTTP POST request to the checkout endpoint.
+        webClient.post()
+                .uri("books/"+book.getId()+"/checkout")
+                .retrieve()
+                .bodyToMono(Book.class)
+                .subscribe(updatedBook -> {
+                    updateLocalBook(updatedBook, booksConsumer);
+                });
         // On success, the server returns the updated book. Use the `updateLocalBook` helper.
     }
 
     public void returnBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.1: Make an HTTP POST request to the return endpoint.
+        webClient.post()
+                .uri("books/"+book.getId()+"/return")
+                .retrieve()
+                .bodyToMono(Book.class)
+                .subscribe(updatedBook -> {
+                    updateLocalBook(updatedBook, booksConsumer);
+                });
         // On success, the server returns the updated book. Use the `updateLocalBook` helper.
     }
 }
