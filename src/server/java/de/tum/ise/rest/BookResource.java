@@ -42,7 +42,8 @@ public class BookResource {
     // - GET /books: Get all books, with optional filtering by author and genre.
     @GetMapping
     public ResponseEntity<List<Book>> getAllBooks(
-            @RequestParam(required = false) String author, @RequestParam(required = false) Book.Genre genre) {
+            @RequestParam(name = "author", required = false) String author,
+            @RequestParam(name = "genre", required = false) Book.Genre genre) {
         List<Book> books = bookService.getAllBooks(author, genre);
         if (books == null) {
             books = new java.util.ArrayList<>();
