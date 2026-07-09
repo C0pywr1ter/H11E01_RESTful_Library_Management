@@ -66,16 +66,16 @@ public class BookController {
     public void deleteBook(Book book, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2: Make an HTTP DELETE request to delete a book.
         webClient.delete()
-                .uri("books/"+book.getId())
+                .uri("books/" + book.getId())
                 .retrieve()
                 .bodyToMono(Void.class)
-                .subscribe(response -> {
-
+                .doOnSuccess(unused -> {
+                    // This runs when the request completes successfully, even with no body
                     books.removeIf(b -> b.getId().equals(book.getId()));
-
-
                     booksConsumer.accept(new ArrayList<>(books));
-                });    }
+                })
+                .subscribe();
+    }
 
     public void getAllBooks(String author, Book.Genre genre, Consumer<List<Book>> booksConsumer) {
         // TODO Part 2.2 and 3: Make an HTTP GET request to fetch books.
